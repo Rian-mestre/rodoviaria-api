@@ -1,0 +1,17 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/rodoviaria
+    username: postgres
+    password: sua_senha_db
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+
+server:
+  port: 8080
+
+app:
+  jwt:
+    secret: "YOUR_JWT_SECRET_CHANGE_ME_TO_LONG_RANDOM"
+    expiration-ms: 3600000 # 1h
