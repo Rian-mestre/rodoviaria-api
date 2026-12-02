@@ -1,5 +1,6 @@
 package com.seuprojeto.rodoviaria.models
 
+import com.fasterxml.jackson.annotation.JsonProperty
 import jakarta.persistence.*
 
 @Entity
@@ -13,5 +14,7 @@ data class Passageiro(
     @Column(unique = true)
     var email: String = "",
 
+    // Recebida no cadastro, mas nunca devolvida nas respostas da API
+    @get:JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     var senha: String = ""
 )
