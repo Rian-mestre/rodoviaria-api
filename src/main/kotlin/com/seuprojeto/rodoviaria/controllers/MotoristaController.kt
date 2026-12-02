@@ -26,46 +26,25 @@ class MotoristaController(
 
         val token = jwt.createToken(saved.email, listOf("ROLE_DRIVER"))
 
-        return ResponseEntity.ok(
-            mapOf(
-                "user" to saved.copy(senha = ""),
-                "token" to token
-            )
-        )
+        return ResponseEntity.ok(mapOf("user" to saved, "token" to token))
     }
 
     @PostMapping("/login")
     fun login(@RequestBody body: Map<String, String>): ResponseEntity<Any> {
 
         val email = body["email"]
-            ?: return ResponseEntity.badRequest().body(mapOf("erro" to "email required"))
+            ?: return ResponseEntity.badRequest().body(mapOf("erro" to "Email é obrigatório"))
 
         val senha = body["senha"]
-            ?: return ResponseEntity.badRequest().body(mapOf("erro" to "senha required"))
+            ?: return ResponseEntity.badRequest().body(mapOf("erro" to "Senha é obrigatória"))
 
+        // Mesma resposta para email inexistente e senha errada, para não revelar quais emails existem
         val user = repo.findByEmail(email)
-            ?: return ResponseEntity.status(404).body(mapOf("erro" to "Motorista não encontrado"))
+        if (user == null || !passwordService.matches(senha, user.senha))
+            return ResponseEntity.status(401).body(mapOf("erro" to "Email ou senha inválidos"))
 
-        return if (passwordService.matches(senha, user.senha)) {
+        val token = jwt.createToken(user.email, listOf("ROLE_DRIVER"))
 
-            val token = jwt.createToken(user.email, listOf("ROLE_DRIVER"))
-
-            ResponseEntity.ok(
-                mapOf(
-                    "user" to user.copy(senha = ""),
-                    "token" to token
-                )
-            )
-
-        } else {
-            ResponseEntity.status(401).body(mapOf("erro" to "Senha inválida"))
-        }
-    }
-
-    @GetMapping("/{id}/tickets")
-    fun ticketsDoMotorista(@PathVariable id: Long): ResponseEntity<Any> {
-        return ResponseEntity.ok(
-            mapOf("info" to "implemente consulta motorista->onibus->tickets conforme seu modelo")
-        )
+        return ResponseEntity.ok(mapOf("user" to user, "token" to token))
     }
 }

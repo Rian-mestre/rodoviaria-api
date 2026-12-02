@@ -1,13 +1,12 @@
-package com.example.Meu_Projeto
+package com.seuprojeto.rodoviaria
 
 import org.junit.jupiter.api.Test
 import org.springframework.boot.test.context.SpringBootTest
 
 @SpringBootTest
-class MeuProjetoApplicationTests {
+class RodoviariaApplicationTests {
 
-	@Test
-	fun contextLoads() {
-	}
-
+    @Test
+    fun contextLoads() {
+    }
 }

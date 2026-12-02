@@ -26,39 +26,25 @@ class PassageiroController(
 
         val token = jwt.createToken(saved.email, listOf("ROLE_PASSENGER"))
 
-        return ResponseEntity.ok(
-            mapOf(
-                "user" to saved.copy(senha = ""),  // copy funcionando!
-                "token" to token
-            )
-        )
+        return ResponseEntity.ok(mapOf("user" to saved, "token" to token))
     }
 
     @PostMapping("/login")
     fun login(@RequestBody body: Map<String, String>): ResponseEntity<Any> {
 
         val email = body["email"]
-            ?: return ResponseEntity.badRequest().body(mapOf("erro" to "email required"))
+            ?: return ResponseEntity.badRequest().body(mapOf("erro" to "Email é obrigatório"))
 
         val senha = body["senha"]
-            ?: return ResponseEntity.badRequest().body(mapOf("erro" to "senha required"))
+            ?: return ResponseEntity.badRequest().body(mapOf("erro" to "Senha é obrigatória"))
 
+        // Mesma resposta para email inexistente e senha errada, para não revelar quais emails existem
         val user = repo.findByEmail(email)
-            ?: return ResponseEntity.status(404).body(mapOf("erro" to "Passageiro não encontrado"))
+        if (user == null || !passwordService.matches(senha, user.senha))
+            return ResponseEntity.status(401).body(mapOf("erro" to "Email ou senha inválidos"))
 
-        return if (passwordService.matches(senha, user.senha)) {
+        val token = jwt.createToken(user.email, listOf("ROLE_PASSENGER"))
 
-            val token = jwt.createToken(user.email, listOf("ROLE_PASSENGER"))
-
-            ResponseEntity.ok(
-                mapOf(
-                    "user" to user.copy(senha = ""),  // copy funcionando aqui também!
-                    "token" to token
-                )
-            )
-
-        } else {
-            ResponseEntity.status(401).body(mapOf("erro" to "Senha inválida"))
-        }
+        return ResponseEntity.ok(mapOf("user" to user, "token" to token))
     }
 }
