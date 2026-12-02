@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: rodoviaria-db
+    environment:
+      POSTGRES_DB: rodoviaria
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - rodoviaria-data:/var/lib/postgresql/data
+
+volumes:
+  rodoviaria-data:
