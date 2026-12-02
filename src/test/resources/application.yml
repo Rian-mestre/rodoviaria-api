@@ -1,0 +1,15 @@
+# Configuração usada só nos testes: banco H2 em memória, sem precisar de PostgreSQL
+spring:
+  datasource:
+    url: jdbc:h2:mem:rodoviaria;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+
+app:
+  jwt:
+    secret: segredo-usado-apenas-nos-testes-0123456789abcdef
+    expiration-ms: 3600000
